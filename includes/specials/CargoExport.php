@@ -557,8 +557,7 @@ class CargoExport extends UnlistedSpecialPage {
 	}
 
 	private function displayCSVData( $sqlQueries, $delimiter, $filename, $parseValues ) {
-		header( 'Content-Encoding: UTF-16' );
-		header( "Content-Type: text/csv; charset=UTF-16" );
+		header( "Content-Type: text/csv; charset=UTF-8" );
 		header( "Content-Disposition: attachment; filename=$filename" );
 
 		$queryResultsArray = [];
@@ -576,6 +575,11 @@ class CargoExport extends UnlistedSpecialPage {
 		$allHeaders = array_unique( $allHeaders );
 
 		$out = fopen( 'php://output', 'w' );
+
+		// The values are UTF-8. Start with a byte order mark, so that Excel
+		// reads them as UTF-8 too (T274102); browsers drop it when they
+		// decode the text (T388621).
+		fwrite( $out, "\u{FEFF}" );
 
 		// Display header row.
 		fputcsv( $out, $allHeaders, $delimiter );
