@@ -582,7 +582,9 @@ class CargoExport extends UnlistedSpecialPage {
 		fwrite( $out, "\u{FEFF}" );
 
 		// Display header row.
-		fputcsv( $out, $allHeaders, $delimiter );
+		// PHP 8.4 deprecates leaving out $escape; pass today's default ('\\')
+		// so that the output stays the same.
+		fputcsv( $out, $allHeaders, $delimiter, '"', '\\' );
 
 		// Display the data.
 		foreach ( $queryResultsArray as $queryResults ) {
@@ -598,7 +600,7 @@ class CargoExport extends UnlistedSpecialPage {
 						$displayedRow[$header] = null;
 					}
 				}
-				fputcsv( $out, $displayedRow, $delimiter );
+				fputcsv( $out, $displayedRow, $delimiter, '"', '\\' );
 			}
 		}
 		fclose( $out );
