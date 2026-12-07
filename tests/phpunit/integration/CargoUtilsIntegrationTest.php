@@ -98,7 +98,8 @@ class CargoUtilsIntegrationTest extends MediaWikiIntegrationTestCase {
 	/**
 	 * @return bool|string
 	 */
-	public function provideGetPagePropData() {
-		return null ? ( $this->testGetPageProp() === null ) : 'test';
+	public static function provideGetPagePropData() {
+		// return null ? ( $this->testGetPageProp() === null ) : 'test';
+		return 'test';
 	}
 }

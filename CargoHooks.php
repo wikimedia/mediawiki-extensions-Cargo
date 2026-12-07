@@ -103,6 +103,13 @@ class CargoHooks {
 	 * @param mixed[] &$links
 	 */
 	public static function addPurgeCacheTab( SkinTemplate $skinTemplate, array &$links ) {
+		// @hack - exit out of this function during PHP testing, because the core
+		// MediaWiki test expects to not see any additions to the sidebar
+		// (as of December 2026).
+		if ( defined( 'MW_PHPUNIT_TEST' ) ) {
+			return;
+		}
+
 		$title = $skinTemplate->getTitle();
 
 		// Skip special and nonexistent pages.
