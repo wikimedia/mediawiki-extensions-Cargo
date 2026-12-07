@@ -11,6 +11,7 @@ use MediaWiki\Linker\Linker;
 use MediaWiki\Linker\LinkRenderer;
 use MediaWiki\Linker\LinkTarget;
 use MediaWiki\MediaWikiServices;
+use MediaWiki\Parser\Parser;
 use MediaWiki\Title\Title;
 
 class CargoUtils {
@@ -561,6 +562,11 @@ class CargoUtils {
 			$value = "\n" . $value;
 		}
 
+		// With Parsoid, parser functions are called while the legacy
+		// parser is only preprocessing.
+		$isPreprocessing = $parser !== null &&
+			$parser->getOutputType() === Parser::OT_PREPROCESS;
+
 		// Parse it as if it's wikitext. The exact call
 		// depends on whether we're in a special page or not.
 		if ( $parser === null ) {
@@ -599,6 +605,12 @@ class CargoUtils {
 			$parserForInnerParse = MediaWikiServices::getInstance()->getParserFactory()->create();
 			$parserOutput = $parserForInnerParse->parse( $value, $title, $parserOptions );
 			$value = $parserOutput->runOutputPipeline( $parserOptions, [ 'unwrap' => true ] )->getContentHolderText();
+		} elseif ( $isPreprocessing ) {
+			// internalParse() turns links into placeholders that are
+			// only filled in at the end of a full legacy parse, which
+			// does not happen here, so the links disappeared (T447214).
+			// Parse the value fully instead.
+			$value = Parser::stripOuterParagraph( $parser->recursiveTagParseFully( $value ) );
 		} else {
 			$value = $parser->internalParse( $value );
 		}
