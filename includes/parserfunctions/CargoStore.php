@@ -219,10 +219,7 @@ class CargoStore {
 		}
 
 		foreach ( $tableSchema->mFieldDescriptions as $fieldName => $fieldDescription ) {
-			if ( !array_key_exists( $fieldName, $tableFieldValues ) ) {
-				continue;
-			}
-			$fieldValue = $tableFieldValues[$fieldName];
+			$fieldValue = $tableFieldValues[$fieldName] ?? null;
 			if ( $fieldDescription->mIsMandatory && ( $fieldValue === '' || $fieldValue === null ) ) {
 				return "Mandatory field, \"$fieldName\", cannot have a blank value.";
 			}
