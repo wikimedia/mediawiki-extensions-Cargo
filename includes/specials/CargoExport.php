@@ -274,7 +274,7 @@ class CargoExport extends UnlistedSpecialPage {
 
 				$data = [
 					'id' => $eventID,
-					'text' => $eventTitle,
+					'text' => htmlspecialchars( urldecode( $eventTitle ) ),
 					'start_date' => $eventStart,
 					'end_date' => $eventEnd,
 					'duration' => $eventDuration
