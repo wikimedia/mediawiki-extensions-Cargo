@@ -20,6 +20,8 @@ class CargoAutocompleteAPI extends ApiBase {
 	}
 
 	public function execute() {
+		$this->checkUserRightsAny( 'runcargoqueries' );
+
 		$params = $this->extractRequestParams();
 		$substr = $params['substr'];
 		$table = $params['table'];
@@ -90,15 +92,17 @@ class CargoAutocompleteAPI extends ApiBase {
 		$values = [];
 
 		if ( $substr !== null ) {
+			$dbr = CargoUtils::getMainDBForRead();
 			if ( $where != '' ) {
 				$where .= " AND ";
 			}
 			// There's no such global variable at the moment -
 			// perhaps there will be in the future.
 			// if ( $wgCargoDrilldownAutocompleteOnAllChars ) {
-			// $where .= "($field LIKE \"%$substr%\")";
+			// $where .= "($field " . $dbr->buildLike( $dbr->anyString(), $substr, $dbr->anyString() ) . ')';
 			// } else {
-				$where .= "($field LIKE \"$substr%\" OR $field LIKE \"% $substr%\")";
+				$where .= "($field" . $dbr->buildLike( $substr, $dbr->anyString() ) .
+					" OR $field" . $dbr->buildLike( $dbr->anyString(), " $substr", $dbr->anyString() ) . ')';
 			// }
 		}
 
