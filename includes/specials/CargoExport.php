@@ -223,7 +223,7 @@ class CargoExport extends UnlistedSpecialPage {
 			}
 		}
 
-		print json_encode( $displayedArray );
+		print json_encode( $displayedArray, JSON_HEX_TAG | JSON_HEX_QUOT );
 	}
 
 	/**
