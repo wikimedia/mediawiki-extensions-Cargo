@@ -92,8 +92,10 @@ class SpecialSwitchCargoTable extends UnlistedSpecialPage {
 	}
 
 	public function execute( $subpage = false ) {
+		$user = $this->getUser();
+
 		// Check permissions.
-		if ( !$this->getUser()->isAllowed( 'recreatecargodata' ) ) {
+		if ( !$user->isAllowed( 'recreatecargodata' ) || $user->getBlock() !== null ) {
 			$this->displayRestrictionError();
 		}
 
@@ -131,7 +133,7 @@ class SpecialSwitchCargoTable extends UnlistedSpecialPage {
 		$fieldHelperTables = unserialize( $row['field_helper_tables'] );
 
 		if ( $req->wasPosted() && $req->getCheck( 'switch' ) && $csrfTokenSet->matchToken( $req->getText( 'wpEditToken' ) ) ) {
-			self::switchInTableReplacement( $tableName, $fieldTables, $fieldHelperTables, $this->getUser() );
+			self::switchInTableReplacement( $tableName, $fieldTables, $fieldHelperTables, $user );
 			$text = Html::element( 'p', [], $this->msg( 'cargo-switchtables-success', $tableName )->parse() ) . "\n";
 			$tablesLink = CargoUtils::makeLink( $this->getLinkRenderer(),
 				$ctPage->getPageTitle(), $ctPage->getDescription()->escaped() );

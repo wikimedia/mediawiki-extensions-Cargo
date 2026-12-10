@@ -51,8 +51,10 @@ class SpecialDeleteCargoTable extends UnlistedSpecialPage {
 	}
 
 	public function execute( $subpage = false ) {
+		$user = $this->getUser();
+
 		// Check permissions.
-		if ( !$this->getUser()->isAllowed( 'deletecargodata' ) ) {
+		if ( !$user->isAllowed( 'deletecargodata' ) || $user->getBlock() !== null ) {
 			$this->displayRestrictionError();
 		}
 

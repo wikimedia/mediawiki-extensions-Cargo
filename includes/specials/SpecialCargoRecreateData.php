@@ -28,8 +28,10 @@ class SpecialCargoRecreateData extends UnlistedSpecialPage {
 	public function execute( $query = null ) {
 		global $cgScriptPath;
 
+		$user = $this->getUser();
+
 		// Check permissions.
-		if ( !$this->getUser()->isAllowed( 'recreatecargodata' ) ) {
+		if ( !$user->isAllowed( 'recreatecargodata' ) || $user->getBlock() !== null ) {
 			$this->displayRestrictionError();
 		}
 
