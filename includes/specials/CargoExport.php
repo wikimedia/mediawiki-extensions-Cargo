@@ -202,12 +202,12 @@ class CargoExport extends UnlistedSpecialPage {
 				$curEvent = [
 					// Get first field for the title - not
 					// necessarily the page name.
-					'title' => $eventTitle,
+					'title' => htmlspecialchars( $eventTitle ),
 					'start' => $eventStart,
 					'end' => $eventEnd,
-					'color' => $eventColor,
-					'textColor' => $eventTextColor,
-					'description' => $eventDescription
+					'color' => htmlspecialchars( $eventColor ),
+					'textColor' => htmlspecialchars( $eventTextColor ),
+					'description' => htmlspecialchars( $eventDescription )
 				];
 				if ( array_key_exists( '_pageName', $queryResult ) ) {
 					$title = Title::newFromText( $queryResult['_pageName'] );
