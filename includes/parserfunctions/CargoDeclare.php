@@ -194,7 +194,7 @@ class CargoDeclare {
 									} elseif ( $extraParamKey == '_remoteField' ) {
 										$parentTable['_remoteField'] = $extraParamValue;
 									} elseif ( $extraParamKey == '_alias' ) {
-										$parentTableAlias = $extraParamValue;
+										$parentTableAlias = htmlspecialchars( $extraParamValue );
 									} else {
 										// It shouldn't be anything else.
 										return CargoUtils::formatError( $parser->msg( "cargo-declare-parenttable-bad-parameter", $extraParamKey )->parse() );
