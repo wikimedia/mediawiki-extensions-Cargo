@@ -1161,9 +1161,11 @@ END;
 				$this->makeBrowseURL( $this->tableName, null, [], [],
 					( $this->drilldownTabsParams ) ? [ 'tab' => $this->curTabName ] :
 					[ 'format' => $this->format, 'formatBy' => $this->formatBy ] );
-			$appliedFiltersHTML .= '<a href="' . $tableURL . '" title="' .
-								   $this->msg( 'cargo-drilldown-resetfilters' )->escaped() . '">' .
-								   $this->displayTableName() . '</a>';
+			$appliedFiltersHTML .= Html::element(
+				'a',
+				[ 'href' => $tableURL, 'title' => $this->msg( 'cargo-drilldown-resetfilters' )->text() ],
+				$this->displayTableName()
+			);
 		} else {
 			$appliedFiltersHTML .= $this->displayTableName();
 		}
@@ -1178,9 +1180,12 @@ END;
 					[ 'format' => $this->format, 'formatBy' => $this->formatBy ] );
 			$appliedFiltersHTML .= "\n\t" . '<span class="drilldown-header-value">~ \'' .
 				htmlspecialchars( $this->fullTextSearchTerm ) .
-				'\'</span> <a href="' . $remove_filter_url . '" title="' .
-				$this->msg( 'cargo-drilldown-removefilter' )->escaped() . '"><img src="' .
-				$cgScriptPath . '/drilldown/resources/filter-x.png" /></a> ';
+				'\'</span> ' .
+				Html::rawElement(
+					'a',
+					[ 'href' => $remove_filter_url, 'title' => $this->msg( 'cargo-drilldown-removefilter' )->text() ],
+					'<img src="' . $cgScriptPath . '/drilldown/resources/filter-x.png" />'
+				) . ' ';
 		}
 
 		foreach ( $this->applied_filters as $i => $af ) {
@@ -1247,10 +1252,12 @@ END;
 						[ 'format' => $this->format, 'formatBy' => $this->formatBy ] );
 				}
 				array_splice( $temp_filters_array[$i]->values, $j, 0, $removed_values );
-				$appliedFiltersHTML .= "\n\t" . "<span class=\"drilldown-header-value\">" .
-					$filter_text . '</span> <a href="' . $remove_filter_url . '" title="' .
-					$this->msg( 'cargo-drilldown-removefilter' )->escaped() . '"><img src="' .
-					$cgScriptPath . '/drilldown/resources/filter-x.png" /></a>';
+				$appliedFiltersHTML .= "\n\t" . "<span class=\"drilldown-header-value\">$filter_text</span> " .
+					Html::rawElement(
+						'a',
+						[ 'href' => $remove_filter_url, 'title' => $this->msg( 'cargo-drilldown-removefilter' )->text() ],
+						'<img src="' . $cgScriptPath . '/drilldown/resources/filter-x.png" />'
+					);
 			}
 
 			if ( $af->search_terms != null ) {
