@@ -428,7 +428,7 @@ class CargoExport extends UnlistedSpecialPage {
 					if ( trim( $fieldValue ?? '' ) == '' ) {
 						continue;
 					}
-					$eventDescription .= "<strong>$fieldName:</strong> $fieldValue<br />\n";
+					$eventDescription .= Html::element( 'strong', [], "$fieldName:" ) . " $fieldValue<br />\n";
 				}
 
 				if ( array_key_exists( 'name', $queryResult ) ) {
