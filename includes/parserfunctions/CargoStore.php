@@ -116,7 +116,10 @@ class CargoStore {
 				// We don't want to unintentionally add false values in wrongly typed-fields
 				// in case strict mode is being used
 				if ( $curFieldValue !== false ) {
-					$tableFieldValues[$fieldName] = $curFieldValue;
+					$curFieldValue = trim( $curFieldValue );
+					// Set a blank value to be null, so that "IS NULL"
+					// queries can always work.
+					$tableFieldValues[$fieldName] = $curFieldValue === '' ? null : $curFieldValue;
 				}
 			}
 		}

@@ -158,6 +158,29 @@ TEXT;
 	}
 
 	/**
+	 * A template parameter that is passed but left empty is stored as null,
+	 * the same as an empty value set in #cargo_store itself (T405860).
+	 */
+	public function testEmptyTemplateParameterIsStoredAsNull(): void {
+		$this->createTable( 'Reviews', [ 'note' => 'String' ] );
+		$this->storeData( 'Review Without Note', 'Reviews', [ 'note' => '' ] );
+		$this->storeData( 'Review With Note', 'Reviews', [ 'note' => 'Good' ] );
+
+		$query = <<<TEXT
+{{#cargo_query:
+tables=Reviews
+|fields=_pageName=Review
+|where=note IS NULL
+}}
+TEXT;
+
+		$output = $this->getQueryOutput( $query );
+
+		$this->assertStringContainsString( 'Review Without Note', $output );
+		$this->assertStringNotContainsString( 'Review With Note', $output );
+	}
+
+	/**
 	 * Convenience function to get the formatted HTML output of a given Cargo query.
 	 * @param string $query {{#cargo_query:}} call to fetch output for
 	 * @param Title|null $title Title of the page to place the query on
