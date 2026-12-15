@@ -135,11 +135,21 @@ class CargoAppliedFilter {
 					$sql .= "( (" . $leftCond . ") AND (" . $rightCond . ") )";
 				}
 			} elseif ( $fv->is_none ) {
-				// For some reason, 0 values are treated as
-				// blank, so we need the "!= 0" check.
-				// @todo - is the "blank" check even needed for SQLite?
-				$checkNullOrEmptySql = ( $cdb->getType() == 'sqlite' ? "($value_field = '' AND $value_field != 0) OR " : '' ) .
-					"$value_field IS NULL";
+				$fieldDescription = $this->filter->fieldDescription;
+				if ( $cdb->getType() == 'sqlite' ) {
+					// For some reason, 0 values are treated as
+					// blank, so we need the "!= 0" check.
+					$checkNullOrEmptySql = "($value_field = '' AND $value_field != 0) OR $value_field IS NULL";
+				} elseif ( !$fieldDescription->isDateOrDatetime() &&
+					!in_array( $fieldDescription->mType, [ 'Integer', 'Float', 'Rating', 'Boolean' ] )
+				) {
+					// A blank value can be stored as an empty
+					// string, e.g. by mw.ext.cargo.store(). Only
+					// text columns can be compared to ''.
+					$checkNullOrEmptySql = "$value_field = '' OR $value_field IS NULL";
+				} else {
+					$checkNullOrEmptySql = "$value_field IS NULL";
+				}
 				$sql .= "($checkNullOrEmptySql) ";
 			} elseif ( $this->filter->fieldDescription->isDateOrDatetime() ) {
 				if ( $this->filter->fieldDescription->mIsList ) {

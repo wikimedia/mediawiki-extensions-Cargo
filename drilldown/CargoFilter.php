@@ -349,7 +349,10 @@ class CargoFilter {
 		foreach ( $res as $row ) {
 			$value_string = $row->value;
 			if ( $value_string == '' ) {
-				$value_string = '_none';
+				// Null and empty string values are grouped
+				// separately, but both count as "none".
+				$possible_values['_none'] = ( $possible_values['_none'] ?? 0 ) + $row->total;
+				continue;
 			}
 			$possible_values[$value_string] = $row->total;
 		}
