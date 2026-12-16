@@ -81,5 +81,8 @@
 	"cargo-gantt-months": "Méint",
 	"cargo-gantt-years": "Joer",
 	"cargo-allowed-values": "Erlaabt Wäerter",
-	"cargo-value": "Wäert"
+	"cargo-value": "Wäert",
+	"cargo-declare-validate-starts-underscore": "Feeler: Den $1-Numm „$2“ fänkt mat engem Ënnerstréch un; dat ass net erlaabt.",
+	"cargo-declare-validate-ends-underscore": "Feeler: Den $1-Numm „$2“ hält mat engem Ënnerstréch op; dat ass net erlaabt.",
+	"cargo-declare-validate-gt1-underscore": "Feeler: Am $1-Numm „$2“ stinn e puer Ënnerstrécher hannereneen; dat ass net erlaabt."
 }
