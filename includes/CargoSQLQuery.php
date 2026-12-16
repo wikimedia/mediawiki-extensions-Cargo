@@ -1249,14 +1249,16 @@ class CargoSQLQuery {
 			}
 
 			// Since the field name is an alias, it should get
-			// translated to its "full" equivalent.
-			$fullFieldName = $fieldName . '__full';
+			// translated to its "full" equivalent. Keep the
+			// table alias, in case another table in the query
+			// has a coordinates field with the same name.
+			$fullFieldName = $tableAlias . '.' . $fieldName . '__full';
 			$this->mAliasedFieldNames[$alias] = $fullFieldName;
 
 			// Add in the 'lat' and 'lon' fields as well - we'll
 			// need them, if a map is being displayed.
-			$this->mAliasedFieldNames[$fieldName . '  lat'] = $fieldName . '__lat';
-			$this->mAliasedFieldNames[$fieldName . '  lon'] = $fieldName . '__lon';
+			$this->mAliasedFieldNames[$fieldName . '  lat'] = $tableAlias . '.' . $fieldName . '__lat';
+			$this->mAliasedFieldNames[$fieldName . '  lon'] = $tableAlias . '.' . $fieldName . '__lon';
 		}
 
 		// "where"

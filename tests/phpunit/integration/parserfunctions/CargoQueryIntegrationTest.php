@@ -181,6 +181,32 @@ TEXT;
 	}
 
 	/**
+	 * Two joined tables can both have a coordinates field with the
+	 * same name (T358629).
+	 */
+	public function testJoinedTablesWithSameNamedCoordinatesFields(): void {
+		$this->createTable( 'Rides', [ 'Coord' => 'Coordinates' ] );
+		$this->createTable( 'PastRides', [ 'Coord' => 'Coordinates' ] );
+		$page = $this->getNonexistingTestPage( 'Moved Ride' );
+		$this->editPage( $page, "{{Rides|Coord=10, 20}}\n{{PastRides|Coord=30, 40}}" );
+
+		$query = <<<TEXT
+{{#cargo_query:
+tables=Rides,PastRides
+|join on=Rides._pageID=PastRides._pageID
+|fields=Rides._pageName=Ride,PastRides.Coord=Coord
+}}
+TEXT;
+
+		$output = $this->getQueryOutput( $query );
+
+		$this->assertStringNotContainsString( 'class="error"', $output );
+		$this->assertStringContainsString( 'Moved Ride', $output );
+		$this->assertStringContainsString( '30, 40', $output );
+		$this->assertStringNotContainsString( '10, 20', $output );
+	}
+
+	/**
 	 * Convenience function to get the formatted HTML output of a given Cargo query.
 	 * @param string $query {{#cargo_query:}} call to fetch output for
 	 * @param Title|null $title Title of the page to place the query on
