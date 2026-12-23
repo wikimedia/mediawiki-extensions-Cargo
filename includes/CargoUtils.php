@@ -562,13 +562,9 @@ class CargoUtils {
 			$value = "\n" . $value;
 		}
 
-		// With Parsoid, parser functions are called while the legacy
-		// parser is only preprocessing.
-		$isPreprocessing = $parser !== null &&
-			$parser->getOutputType() === Parser::OT_PREPROCESS;
-
 		// Parse it as if it's wikitext. The exact call
 		// depends on whether we're in a special page or not.
+		$parserWasPassed = $parser !== null;
 		if ( $parser === null ) {
 			$parser = MediaWikiServices::getInstance()->getParser();
 		}
@@ -605,7 +601,12 @@ class CargoUtils {
 			$parserForInnerParse = MediaWikiServices::getInstance()->getParserFactory()->create();
 			$parserOutput = $parserForInnerParse->parse( $value, $title, $parserOptions );
 			$value = $parserOutput->runOutputPipeline( $parserOptions, [ 'unwrap' => true ] )->getContentHolderText();
-		} elseif ( $isPreprocessing ) {
+		} elseif ( $parserWasPassed && $parser->getOutputType() === Parser::OT_PREPROCESS ) {
+			// With Parsoid, parser functions are called while the legacy
+			// parser is only preprocessing. The output type is only read
+			// here, because the parser used by the special pages above
+			// may not have started a parse yet, and then it has no
+			// output type and reading it is a fatal error (T449987).
 			// internalParse() turns links into placeholders that are
 			// only filled in at the end of a full legacy parse, which
 			// does not happen here, so the links disappeared (T447214).
