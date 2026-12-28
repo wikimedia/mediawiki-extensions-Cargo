@@ -207,6 +207,46 @@ TEXT;
 	}
 
 	/**
+	 * The "details fields" of a dynamic table are put in an HTML attribute,
+	 * where the legacy parser does not replace strip markers (T218066).
+	 */
+	public function testDynamicTableDetailsFieldsHaveNoStripMarkers(): void {
+		$this->createTable( 'Items', [ 'name' => 'String' ] );
+		$this->storeData( 'Dynamic Item', 'Items', [ 'name' => 'Alpha' ] );
+		$this->editPage(
+			Title::makeTitle( NS_TEMPLATE, 'In brackets' ),
+			'<nowiki>[[</nowiki>{{{1}}}<nowiki>]]</nowiki>'
+		);
+
+		// The template call is only made when the value is displayed,
+		// so its <nowiki> tags leave strip markers in the value.
+		$query = <<<TEXT
+{{#cargo_query:
+tables=Items
+|fields=name,CONCAT('{{In brackets{{!}}',name,'}}')=View
+|format=dynamic table
+|details fields=View
+}}
+TEXT;
+
+		$parser = MediaWikiServices::getInstance()->getParserFactory()->create();
+		$parserOptions = ParserOptions::newFromAnon();
+		$html = $parser->parse( $query, Title::makeTitle( NS_MAIN, 'Dynamic table test' ), $parserOptions )
+			->runOutputPipeline( $parserOptions )->getContentHolderText();
+
+		$doc = new DOMDocument();
+		libxml_use_internal_errors( true );
+		$doc->loadHTML( $html );
+		libxml_clear_errors();
+		$details = ( new DOMXPath( $doc ) )->query( '//tr[@data-mw-details]' );
+		$this->assertSame( 1, $details->length );
+		$detailsHtml = $details->item( 0 )->getAttribute( 'data-mw-details' );
+
+		$this->assertStringContainsString( '[[Alpha]]', $detailsHtml );
+		$this->assertStringNotContainsString( 'UNIQ', $detailsHtml );
+	}
+
+	/**
 	 * Convenience function to get the formatted HTML output of a given Cargo query.
 	 * @param string $query {{#cargo_query:}} call to fetch output for
 	 * @param Title|null $title Title of the page to place the query on

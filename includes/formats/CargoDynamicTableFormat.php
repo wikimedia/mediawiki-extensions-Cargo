@@ -209,6 +209,13 @@ class CargoDynamicTableFormat extends CargoDisplayFormat {
 			$detailsTable =
 				Html::rawElement( 'table', [ 'border' => '0', 'cellspacing' => '0' ],
 					Html::rawElement( 'tbody', [], $details ) );
+			// The values can hold strip markers, for example from
+			// <nowiki> or from a nested query. The parser replaces these
+			// only in the page text, not inside an escaped attribute
+			// value, so replace them here.
+			if ( $this->mParser ) {
+				$detailsTable = $this->mParser->getStripState()->unstripBoth( $detailsTable );
+			}
 
 			$tableContents .= Html::rawElement( 'tr', [ 'data-mw-details' => $detailsTable ],
 				$tableData );
